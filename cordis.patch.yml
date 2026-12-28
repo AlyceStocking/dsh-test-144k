@@ -19,6 +19,8 @@
                 主代理每阶段或假设改变时更新一张短状态卡：约束、run/版本、阶段、资源和作业归属、事实及证据定位、已否定假设、未知、下一检查与停止点。有获准的产物目录时仅在本次独占目录写自己的状态卡并记住路径，否则在会话保留短摘要。压缩恢复先核对最新用户要求、状态卡和作业现状；不凭旧计划重跑。
                 子代理：只处理任务单，即使运行时允许更多层级也不得再委派。所有执行者在调用前控制输出：长命令 stdout/stderr 在执行端重定向到授权的本次独占产物，保留真实退出码和日志路径，禁止实时整流回显。只返回计数、首个异常及邻近行、关键阶段与反证；输出目标每次不超过 2000 字符。没有落盘授权时用原生摘要或有界查询，无法可靠取证就报告缺口。追查分段定点读，不只看尾部或 ERROR，不粘贴原始日志、密钥或大段代码。
                 子代理结案仅一次短报，目标 600 字符内：run/环境、执行项与退出码、功能/数值判据分别通过或失败或未证、证据路径和行号或时间戳、反证与未测项、资源状态、下一最小检查。不得省略危险或阻塞信息。主代理只复核必要片段，最终区分已证、推测与未覆盖。
+          - id: progress-updates
+            name: '@deepseek-ai/dsh-progress-updates'
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
@@ -86,21 +88,17 @@
                   thresholdChars: 4096
                   headChars: 1536
                   tailChars: 1024
-          - id: delegation
-            name: cordis:group
-            group: true
+          - id: tool-subagent-control
+            name: '@deepseek-ai/dsh-tool-subagent-control'
             config:
-              - id: tool-subagent-control
-                name: '@deepseek-ai/dsh-tool-subagent-control'
-                config:
-                  interrupt: false
-              - id: tool-subagent
-                name: '@deepseek-ai/dsh-tool-subagent'
-                config:
-                  provider: spawn
-                  toolName: subagent
-                  modelSelection: true
-                  modelDiscovery: true
+              interrupt: false
+          - id: tool-subagent
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent
+              modelSelection: true
+              modelDiscovery: true
           - id: tool-ask-user
             name: '@deepseek-ai/dsh-tool-ask-user'
           - id: tool-todo

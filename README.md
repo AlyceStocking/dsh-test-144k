@@ -2,11 +2,13 @@
 
 为长日志测试设计的 DeepSeek Harness 社区预设。允许委派时，让独立子代理执行测试、保留原始日志，主代理用 Todo 维护计划，只接收结论和可回查的证据。目标是减慢主会话上下文增长，而不是缩短每次回答。
 
-基于 DSH 0.3.0-rc.5 内置 standard 的独立快照，不覆盖默认模式。仅配置，无安装脚本。144K 是使用场景，不改模型窗口。只声明此版本兼容；如工作机不同，请对照其 standard 重新适配，不要强制豁免。
+基于 DSH 0.4.0-rc.1 内置 standard 的独立快照，不覆盖默认模式。仅配置，无安装脚本。144K 是使用场景，不改模型窗口。只声明此版本兼容；如工作机不同，请对照其 standard 重新适配，不要强制豁免。
+
+0.2.0 跟随新版 standard 的进度提示和顶层子代理工具布局。基础压缩沿用 DSH 新默认值；只定制工具结果裁剪，不改变触发公式。仍使用 DSH 0.3.0-rc.5 的用户请固定到 [旧版 27aa1c6](https://github.com/AlyceStocking/dsh-test-144k/tree/27aa1c63d4f4164d89be4be8a6a3d340636247a0)，不要直接安装 main。
 
 ## 安装
 
-实验版：尚未验证 Desktop 实际激活或 144K 环境收益。可用 Desktop 插件管理安装。若使用下列 CLI 命令，请先启动一次 Desktop 初始化 profile，确认使用的是 [Desktop 内置的 dsh 命令](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.5/apps/desktop/README.zh.md#bundled-command-runtime)，而不是 npm 版。等任务结束后完全退出应用（Windows 从托盘退出），在外部终端运行命令，再重新打开 Desktop。
+实验版：尚未验证 Desktop 实际激活或 144K 环境收益。可用 Desktop 插件管理安装。若使用下列 CLI 命令，请先启动一次 Desktop 初始化 profile，确认使用的是 [Desktop 内置的 dsh 命令](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.4.0-rc.1/apps/desktop/README.zh.md#bundled-command-runtime)，而不是 npm 版。等任务结束后完全退出应用（Windows 从托盘退出），在外部终端运行命令，再重新打开 Desktop。
 
 ```powershell
 dsh plugin --profile desktop add github:AlyceStocking/dsh-test-144k
@@ -15,7 +17,7 @@ dsh plugin --profile desktop add github:AlyceStocking/dsh-test-144k
 离线转移：在仓库根目录执行 `npm pack --ignore-scripts`，将生成的 tgz 拷到工作机，使用插件管理安装或执行：
 
 ```powershell
-dsh plugin --profile desktop add "C:\transfer\dsh-test-144k-0.1.0.tgz"
+dsh plugin --profile desktop add "C:\transfer\dsh-test-144k-0.2.0.tgz"
 ```
 
 检查插件与预设均已激活，新建会话选择「测试调度 · 144K」。原会话不作验证。回退只需新建标准会话；不再需要时从插件管理中卸载。安装前查看包内配置，遵守工作机权限与日志留存要求。
@@ -47,4 +49,4 @@ if ($LASTEXITCODE -ne 0) { throw '预设校验失败' }
 
 校验会对照内置 standard，检查完整补丁只新增本预设、未固定委派深度，并用反例检查多插一行、追加 `insert` 或覆盖 standard 都会被拒绝。省略 `--check` 仅在目标不存在时生成，不覆盖已有文件。
 
-改编自 DeepSeek Harness [standard 预设](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.5/packages/bundle/web-app/presets/standard.patch.yml)，按 [MIT](LICENSE) 许可分发。非官方项目。
+改编自 DeepSeek Harness [standard 预设](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.4.0-rc.1/packages/bundle/web-app/presets/standard.patch.yml)，按 [MIT](LICENSE) 许可分发。非官方项目。

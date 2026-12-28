@@ -15,7 +15,7 @@ function parsePreset(text, metadata) {
   return plugins;
 }
 const web = path.dirname(req.resolve('@deepseek-ai/dsh-web-app/package.json'));
-assert.equal(req('./package.json').version, '0.3.0-rc.5');
+assert.equal(req('./package.json').version, require('./package.json').engines.dsh);
 const base = fs.readFileSync(path.join(web,'presets','standard.patch.yml'),'utf8').replaceAll('\r\n','\n');
 const preset = {
   id: 'test-144k', name: '测试调度 · 144K', order: 6,
@@ -30,22 +30,21 @@ const policy = `${preset.name}。遵守原权限和用户边界，不用 Goal。
 子代理结案仅一次短报，目标 600 字符内：run/环境、执行项与退出码、功能/数值判据分别通过或失败或未证、证据路径和行号或时间戳、反证与未测项、资源状态、下一最小检查。不得省略危险或阻塞信息。主代理只复核必要片段，最终区分已证、推测与未覆盖。`;
 const text = base.slice(base.indexOf('- insert:')).replace('preset-standard',`preset-${preset.id}`)
  .replace('id: standard\n        order: 1',`id: ${preset.id}\n        name: ${preset.name}\n        description: ${preset.description}\n        order: ${preset.order}`)
- .replace('          - id: agent-instructions', '              suffix: |-\n'+policy.split('\n').map(x=>'                '+x).join('\n')+'\n          - id: agent-instructions')
+ .replace('          - id: progress-updates', '              suffix: |-\n'+policy.split('\n').map(x=>'                '+x).join('\n')+'\n          - id: progress-updates')
  .replace(/          - id: command-goal\n[\s\S]*?(?=          - id: planning\n)/,'')
- .replace(/              - id: tool-subagent-fork\n[\s\S]*?(?=          - id: tool-ask-user\n)/,'')
- .replace('            isolate:\n              workflowEngine: true\n','')
+ .replace(/          - id: tool-subagent-fork\n[\s\S]*?(?=          - id: tool-ask-user\n)/,'')
  .replace('thresholdChars: 8192','thresholdChars: 4096').replace('headChars: 4096','headChars: 1536');
 const target = path.join(__dirname,'cordis.patch.yml');
 const check = process.argv.includes('--check');
 const snapshot = check ? fs.readFileSync(target,'utf8').replaceAll('\r\n','\n') : text;
 const original = parsePreset(base, {id: 'standard', order: 1});
 const plugins = parsePreset(snapshot, preset);
-const expected=original.filter(x=>!['command-goal','tool-goal'].includes(x.id));
+const expected=original.filter(x=>!['command-goal','tool-goal','tool-subagent-fork'].includes(x.id));
 const get=(id,list=expected)=>list.find(x=>x.id===id);
 get('persona').config.suffix=policy;
-const delegation=get('delegation'); delete delegation.isolate;
-delegation.config=delegation.config.filter(x=>['tool-subagent','tool-subagent-control'].includes(x.id));
-const spawn = get('tool-subagent', get('delegation',plugins).config);
+const spawn = get('tool-subagent',plugins);
+assert.equal(spawn.config.provider, 'spawn');
+assert.ok(get('progress-updates',plugins) && get('tool-subagent-control',plugins));
 assert.ok(!Object.hasOwn(spawn.config, 'maxDepth'), 'Inherit the Host depth setting');
 get('tool-result-pruner',get('compaction').config).config={thresholdChars:4096,headChars:1536,tailChars:1024};
 assert.deepEqual(plugins,expected);
